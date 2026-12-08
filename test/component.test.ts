@@ -122,7 +122,7 @@ async function fakeDownload(request: Request): Promise<Response> {
   url.searchParams.delete("X-Amz-Credential");
   url.searchParams.delete("X-Amz-SignedHeaders");
   const { url: signed } = await new AwsV4Signer({
-    url, method: request.method, datetime, accessKeyId, secretAccessKey, service: "s3", region: "auto", signQuery: true,
+    url: url.href, method: request.method, datetime, accessKeyId, secretAccessKey, service: "s3", region: "auto", signQuery: true,
   }).sign();
   if (signature !== signed.searchParams.get("X-Amz-Signature") || decodeURIComponent(url.pathname) !== `/compile-inputs/${key}`) {
     return new Response(null, { status: 403 });

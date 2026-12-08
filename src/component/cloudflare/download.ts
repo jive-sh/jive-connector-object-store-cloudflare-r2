@@ -12,7 +12,7 @@ export interface R2SigningCredential {
 
 const LINK_SECONDS = 300;
 
-export const validObjectKey = (key: string): boolean => key.isWellFormed() &&
+export const validObjectKey = (key: string): boolean => !/[\uD800-\uDFFF]/u.test(key) &&
   key.length > 0 && new TextEncoder().encode(key).length <= 1024 &&
   !key.split("/").some((segment) => segment === "." || segment === "..");
 
@@ -33,7 +33,7 @@ export function* signDownload({ bucket, key, credential }: {
   url.searchParams.set("X-Amz-Expires", String(expiresIn));
   const signed = yield* Effect.tryPromise({
     try: () => new AwsV4Signer({
-      url,
+      url: url.href,
       method: "GET",
       accessKeyId: credential.accessKeyId,
       secretAccessKey: credential.secretAccessKey,

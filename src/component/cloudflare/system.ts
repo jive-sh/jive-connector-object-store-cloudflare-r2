@@ -1,6 +1,6 @@
 import { Effect, Layer, pipe } from "effect";
 import { objectStore } from "jive-abstract-connector-object-store";
-import type { ConnectorSystem, SystemResource } from "jive-abstract-connector";
+import type { ConnectorSystem, DeviceCodeGrant, SystemResource } from "jive-abstract-connector";
 import { signDownload, validObjectKey, type R2SigningCredential } from "./download";
 import { CloudflareFailure, REFUSALS } from "./failure";
 import { cloudflareHttpLayer, type CloudflareAddresses } from "./http/impl";
@@ -17,7 +17,11 @@ export type SigningCredentialFor = (input: {
 const readOnly = () => Effect.succeed({ status: "refused" as const, reason: "This connector provides read-only access to R2" });
 const unavailable = (reason: string) => ({ status: "unavailable" as const, reason });
 
-export const cloudflareSystem = (addresses: () => CloudflareAddresses, signingCredentialFor: SigningCredentialFor) => {
+type CloudflareSystem = ConnectorSystem<readonly [typeof objectStore], CloudflareToken> & {
+  startDevice(): Effect.Effect<Omit<DeviceCodeGrant, "verificationUrlComplete"> & { readonly verificationUrlComplete: string | null }, CloudflareFailure>;
+};
+
+export const cloudflareSystem = (addresses: () => CloudflareAddresses, signingCredentialFor: SigningCredentialFor): CloudflareSystem => {
   const run = <A>(step: () => Effect.fn.Return<A, CloudflareFailure, CloudflareHttp>) =>
     pipe(Effect.gen(step), Effect.provide(Layer.suspend(() => cloudflareHttpLayer(addresses()))));
 
@@ -56,7 +60,5 @@ export const cloudflareSystem = (addresses: () => CloudflareAddresses, signingCr
     tokenOf: signIn.tokenOf,
     issue: () => Effect.succeed(unavailable("This connector issues object download links through buckets.getObject")),
     resources: { bucket },
-  } satisfies ConnectorSystem<readonly [typeof objectStore], CloudflareToken> & {
-    startDevice: () => Effect.Effect<unknown, CloudflareFailure>;
   };
 };
