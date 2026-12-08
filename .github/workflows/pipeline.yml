@@ -25,7 +25,7 @@ jobs:
 
   candidate:
     name: Build and audit against the unpublished provider
-    if: github.ref == 'refs/heads/ci/object-store' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/ci/object-store'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -49,7 +49,8 @@ jobs:
       - name: Install the provider candidate
         working-directory: connector
         run: |
-          bun add --ignore-scripts "$GITHUB_WORKSPACE/provider/dist/base"
+          bun -e 'const file = Bun.file("package.json"); const manifest = await file.json(); manifest.dependencies["jive-abstract-connector-object-store"] = `file:${process.env.GITHUB_WORKSPACE}/provider/dist/base`; await Bun.write(file, JSON.stringify(manifest, null, 2) + "\n");'
+          bun install --ignore-scripts
       - name: Build and audit the connector
         working-directory: connector
         run: |
