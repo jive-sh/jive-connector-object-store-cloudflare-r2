@@ -1,0 +1,57 @@
+name: CI/CD Pipeline
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+# A reusable workflow can only reduce the caller's permissions, never raise them. The deploy job needs
+# id-token:write for trusted publishing, so the caller grants it here; without it GitHub rejects the
+# whole workflow before any job starts, with no logs and no annotation to say why.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  pipeline:
+    name: Pipeline
+    if: github.ref != 'refs/heads/ci/object-store'
+    uses: jive-sh/jive/.github/workflows/reusable-pipeline.yml@main
+    secrets: inherit
+
+  candidate:
+    name: Build and audit against the unpublished provider
+    if: github.ref == 'refs/heads/ci/object-store' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: connector
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: jive-sh/jive-abstract-connector-object-store
+          ref: 19ef69244f7812db02bf5e3ea847c040e802592a
+          path: provider
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Build the provider
+        working-directory: provider
+        run: |
+          bun install --frozen-lockfile
+          bun run jive:cicd:build
+      - name: Install the provider candidate
+        working-directory: connector
+        run: |
+          bun add --ignore-scripts "$GITHUB_WORKSPACE/provider/dist/base"
+      - name: Build and audit the connector
+        working-directory: connector
+        run: |
+          bun run jive:cicd:build
+          bun run jive:cicd:audit

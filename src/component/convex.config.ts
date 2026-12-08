@@ -1,0 +1,13 @@
+import { defineComponent } from "convex/server";
+import { v } from "convex/values";
+
+export default defineComponent("objectStoreCloudflareR2", {
+  env: {
+    // Seals each connection's credential. Unset, nothing connects and nothing is opened.
+    CONNECTION_KEY: v.optional(v.string()),
+    REQUIRE_ACCOUNT_ACTIVATION: v.optional(v.literal("true")),
+    // Unset, Cloudflare itself. Tests name a fake on this machine; any other address must be HTTPS.
+    CLOUDFLARE_API_URL: v.optional(v.string()),
+    CLOUDFLARE_AUTH_URL: v.optional(v.string()),
+  },
+});

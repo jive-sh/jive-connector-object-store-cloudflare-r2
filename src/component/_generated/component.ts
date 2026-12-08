@@ -1,0 +1,377 @@
+/* eslint-disable */
+/**
+ * Generated `ComponentApi` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
+
+import type { FunctionReference } from "convex/server";
+
+/**
+ * A utility for referencing a Convex component's exposed API.
+ *
+ * Useful when expecting a parameter like `components.myComponent`.
+ * Usage:
+ * ```ts
+ * async function myFunction(ctx: QueryCtx, component: ComponentApi) {
+ *   return ctx.runQuery(component.someFile.someQuery, { ...args });
+ * }
+ * ```
+ */
+export type ComponentApi<Name extends string | undefined = string | undefined> =
+  {
+    buckets: {
+      create: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          spec: { account: string; location: string; name: string };
+        },
+        | {
+            resource: {
+              account: string;
+              id: string;
+              location: string;
+              name: string;
+            };
+            status: "ready";
+          }
+        | { retryAfterSeconds: number; status: "inProgress" }
+        | { reason: string; status: "personNeeded"; url: string }
+        | {
+            passkeyId?: string;
+            reason: string;
+            rpId: string;
+            status: "passkeyApproval";
+            url: string;
+          }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      get: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          id: string;
+        },
+        | {
+            resource: {
+              account: string;
+              id: string;
+              location: string;
+              name: string;
+            };
+            status: "found";
+          }
+        | { status: "missing" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      getObject: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          id: string;
+          key: string;
+        },
+        | { expiresAt: number; status: "ready"; url: string }
+        | { reason: string; status: "unavailable" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      list: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          parent: {};
+        },
+        | {
+            resources: Array<{
+              account: string;
+              id: string;
+              location: string;
+              name: string;
+            }>;
+            status: "listed";
+          }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      listObjects: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          cursor?: string;
+          id: string;
+          prefix: string;
+        },
+        | {
+            cursor: string | null;
+            objects: Array<{ key: string; size: number }>;
+            status: "listed";
+          }
+        | { reason: string; status: "unavailable" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      remove: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          id: string;
+        },
+        | { status: "removed" }
+        | { status: "missing" }
+        | { reason: string; status: "personNeeded"; url: string }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      update: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          changes: {};
+          connection: string;
+          id: string;
+        },
+        | {
+            resource: {
+              account: string;
+              id: string;
+              location: string;
+              name: string;
+            };
+            status: "ready";
+          }
+        | { retryAfterSeconds: number; status: "inProgress" }
+        | { reason: string; status: "personNeeded"; url: string }
+        | {
+            passkeyId?: string;
+            reason: string;
+            rpId: string;
+            status: "passkeyApproval";
+            url: string;
+          }
+        | { reason: string; status: "refused" }
+        | { status: "missing" },
+        Name
+      >;
+    };
+    connection: {
+      activateAdditionalAccounts: FunctionReference<
+        "mutation",
+        "internal",
+        { organization: string },
+        null,
+        Name
+      >;
+      additionalAccountsActive: FunctionReference<
+        "query",
+        "internal",
+        { organization: string },
+        boolean,
+        Name
+      >;
+      allow: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          connection: string;
+          grants: Array<{
+            immutableId?: string;
+            instance: string;
+            permission: string;
+            resourceType: string;
+          }>;
+          holder: string;
+          organization: string;
+        },
+        null,
+        Name
+      >;
+      connect: FunctionReference<
+        "action",
+        "internal",
+        { blob: string; organization: string; reach: Array<string> },
+        | {
+            account: { id: string; name: string };
+            connection: string;
+            previousNotEnded?: string;
+            status: "connected";
+          }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      connectShared: FunctionReference<
+        "action",
+        "internal",
+        {
+          blob: string;
+          owner: string;
+          uses: Array<{ organization: string; reach: Array<string> }>;
+        },
+        | {
+            account: { id: string; name: string };
+            connection: string;
+            previousNotEnded?: string;
+            status: "connected";
+          }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      disconnect: FunctionReference<
+        "action",
+        "internal",
+        {
+          connection: string;
+          forgetUnreadable?: boolean;
+          organization: string;
+        },
+        | { notEnded?: string; status: "disconnected" }
+        | { status: "missing" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      forOrganization: FunctionReference<
+        "query",
+        "internal",
+        { organization: string },
+        Array<{
+          account: { id: string; name: string };
+          connection: string;
+          expiresAt: number | null;
+        }>,
+        Name
+      >;
+      issue: FunctionReference<
+        "action",
+        "internal",
+        {
+          caller: { holder: string; organization: string };
+          connection: string;
+          grant: {
+            immutableId?: string;
+            instance: string;
+            permission: string;
+            resourceType: string;
+          };
+          job: {
+            environment: string | null;
+            idToken: string | null;
+            repository: { id: string; name: string; owner: string };
+            step: "context" | "build" | "deploy";
+          };
+        },
+        | {
+            expiresAt: number | null;
+            status: "issued";
+            variables: Record<string, string>;
+          }
+        | { reason: string; status: "unavailable" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      ofOrganization: FunctionReference<
+        "query",
+        "internal",
+        { organization: string },
+        | { connection: string; status: "connected" }
+        | { status: "missing" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      status: FunctionReference<
+        "query",
+        "internal",
+        { connection: string; organization: string },
+        | {
+            account: { id: string; name: string };
+            expiresAt: number | null;
+            status: "connected";
+          }
+        | { status: "missing" },
+        Name
+      >;
+      types: FunctionReference<
+        "query",
+        "internal",
+        {},
+        Array<{ permissions: Array<string>; provider: string; type: string }>,
+        Name
+      >;
+    };
+    deviceSignIn: {
+      poll: FunctionReference<
+        "action",
+        "internal",
+        {
+          organization?: string;
+          owner: string;
+          requestId: string;
+          uses: Array<{ organization: string; reach: Array<string> }>;
+        },
+        | { pollAfterMs: number; status: "pending" }
+        | {
+            account: string;
+            connectionId?: string;
+            previousNotEnded?: string;
+            status: "connected";
+          }
+        | { reason: string; status: "denied" }
+        | { status: "expired" }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+      present: FunctionReference<
+        "query",
+        "internal",
+        { organization: string; owner: string; requestId: string },
+        {
+          expiresAt: number;
+          pollAfterMs: number;
+          requestId: string;
+          status: "started";
+          userCode: string;
+          verificationUrl: string;
+          verificationUrlComplete?: string;
+        } | null,
+        Name
+      >;
+      start: FunctionReference<
+        "action",
+        "internal",
+        {
+          inputs?: Record<string, string>;
+          organization: string;
+          owner: string;
+        },
+        | {
+            expiresAt: number;
+            pollAfterMs: number;
+            requestId: string;
+            status: "started";
+            userCode: string;
+            verificationUrl: string;
+            verificationUrlComplete?: string;
+          }
+        | { reason: string; status: "refused" },
+        Name
+      >;
+    };
+  };

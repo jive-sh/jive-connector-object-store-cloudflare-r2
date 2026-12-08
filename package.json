@@ -1,0 +1,56 @@
+{
+  "$schema": "./package.schema.json",
+  "license": "MIT",
+  "name": "jive-connector-object-store-cloudflare-r2",
+  "description": "Cloudflare R2 object storage for Jive workflows.",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "jive:cicd:get-config": "jive-connector-object-store cicd get-config",
+    "jive:cicd:build": "jive-connector-object-store cicd build",
+    "jive:cicd:audit": "jive-connector-object-store cicd audit && bun test",
+    "jive:cicd:deploy:plan": "jive-connector-object-store cicd deploy-plan",
+    "jive:cicd:upload-artifacts": "jive-connector-object-store cicd upload-artifacts",
+    "jive:cicd:deploy": "jive-connector-object-store cicd deploy",
+    "dev": "jive-connector-object-store dev",
+    "codegen": "jive-connector-object-store codegen"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^5.9.3",
+    "convex": "1.51.0",
+    "convex-test": "0.0.75"
+  },
+  "jive": {
+    "cicd": {
+      "deploy": {
+        "verb": "Publish Tag",
+        "branches": {
+          "main": [
+            "latest"
+          ]
+        },
+        "previews": false,
+        "sequentially": true
+      },
+      "runsOnPullRequests": true,
+      "runsOn": "ubuntu-latest",
+      "requiredSecrets": [
+        "NPM_TOKEN"
+      ]
+    }
+  },
+  "dependencies": {
+    "effect": "4.1.7",
+    "jive-abstract-connector": "0.9.0",
+    "jive-abstract-connector-object-store": "0.1.0",
+    "aws4fetch": "1.0.20"
+  },
+  "peerDependencies": {
+    "convex": "^1.48.0"
+  }
+}
