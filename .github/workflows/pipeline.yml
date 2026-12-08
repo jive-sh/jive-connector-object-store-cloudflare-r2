@@ -46,10 +46,16 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run jive:cicd:build
+      - name: Pack the provider and its Linux CLI
+        working-directory: provider
+        run: |
+          (cd dist/linux-x64 && bun pm pack --quiet --filename "$GITHUB_WORKSPACE/provider-linux.tgz")
+          bun -e 'const file = Bun.file("dist/base/package.json"); const manifest = await file.json(); manifest.optionalDependencies["jive-abstract-connector-object-store-linux-x64"] = "file:" + process.env.GITHUB_WORKSPACE + "/provider-linux.tgz"; await Bun.write(file, JSON.stringify(manifest, null, 2) + "\n");'
+          (cd dist/base && bun pm pack --quiet --filename "$GITHUB_WORKSPACE/provider.tgz")
       - name: Install the provider candidate
         working-directory: connector
         run: |
-          bun -e 'const file = Bun.file("package.json"); const manifest = await file.json(); manifest.dependencies["jive-abstract-connector-object-store"] = `file:${process.env.GITHUB_WORKSPACE}/provider/dist/base`; await Bun.write(file, JSON.stringify(manifest, null, 2) + "\n");'
+          bun -e 'const file = Bun.file("package.json"); const manifest = await file.json(); manifest.dependencies["jive-abstract-connector-object-store"] = "file:" + process.env.GITHUB_WORKSPACE + "/provider.tgz"; await Bun.write(file, JSON.stringify(manifest, null, 2) + "\n");'
           bun install --ignore-scripts
       - name: Build and audit the connector
         working-directory: connector
